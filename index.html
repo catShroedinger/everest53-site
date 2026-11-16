@@ -95,7 +95,7 @@
         <input name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" required>
         <select name="section" class="full" aria-label="Секция"><option>Самбо</option><option>Джиу-джитсу</option><option>Пока не знаю — подскажите</option></select>
         <select name="hall" class="full" aria-label="Зал"><option value="любой, где удобнее">Зал: любой, где удобнее</option><option>Школа №&nbsp;25, ул. Ломоносова, 30</option><option>Школа №&nbsp;36 «Ивушки», ул. Большая Московская, 126, корп. 3</option></select>
-        <input name="child_age" type="text" class="full" placeholder="Возраст ребёнка (необязательно)">
+        <input name="child_age" type="text" class="full" placeholder="Возраст ребёнка">
         <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
         <label class="agree"><input type="checkbox" name="agree" required> <span>Даю согласие на обработку персональных данных, чтобы со мной связались по заявке.</span></label>
         <button type="submit">Отправить заявку</button>
@@ -113,7 +113,7 @@
   function say(html){msg.innerHTML=html;msg.classList.add('on');}
   function mailto(d){
     if(PREVIEW){say('Это предпросмотр сайта: отсюда заявка не уходит. Позвоните: <b>'+TEL+'</b> или напишите на <b>'+MAIL+'</b>');return;}
-    var body='Имя: '+d.name+'\nТелефон: '+d.phone+'\nСекция: '+d.section+'\nЗал: '+d.hall+'\nВозраст ребёнка: '+(d.child_age||'—')+'\n\nСогласие на обработку персональных данных: да';
+    var body=Object.keys(d).map(function(k){return k+': '+d[k];}).join('\n');
     location.href='mailto:'+MAIL+'?subject='+encodeURIComponent('Заявка с сайта everest53.ru')+'&body='+encodeURIComponent(body);
     say('Откроется почта с готовым письмом — нажмите «Отправить». Если почта не открылась, позвоните: <a href="'+TELH+'">'+TEL+'</a>');
   }
@@ -122,7 +122,9 @@
     if(E.botcheck.checked)return;
     if(!E.name.value.trim()||E.phone.value.replace(/\D/g,'').length<10){say('Укажите, пожалуйста, имя и телефон — по нему мы перезвоним.');return;}
     if(!E.agree.checked){say('Отметьте согласие на обработку персональных данных — без него мы не можем принять заявку.');return;}
-    var d={name:E.name.value.trim(),phone:E.phone.value.trim(),section:E.section.value,hall:E.hall.value,child_age:E.child_age.value.trim()};
+    // ключи — русские подписи полей: так они выглядят и в письме mailto, и в письме Web3Forms
+    var d={'Имя':E.name.value.trim(),'Телефон':E.phone.value.trim(),'Секция':E.section.value,'Зал':E.hall.value,
+      'Возраст ребёнка':E.child_age.value.trim()||'—','Согласие на обработку персональных данных':'да'};
     if(!KEY){mailto(d);return;}
     btn.disabled=true;btn.textContent='Отправляем…';
     fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
@@ -147,8 +149,8 @@
   var a=[].slice.call(document.querySelectorAll('#gal a')),lb=document.getElementById('lb'),im=lb.querySelector('img'),bs=[].slice.call(lb.querySelectorAll('button')),i=0,back=null;
   // просмотр — модальное окно: фокус на «Закрыть», Tab не уходит за пределы окна, после закрытия фокус возвращается к фото
   function show(k){i=(k+a.length)%a.length;im.src=a[i].getAttribute('href');im.alt=a[i].querySelector('img').alt;
-    if(!lb.classList.contains('on')){back=document.activeElement;lb.classList.add('on');lb.setAttribute('aria-hidden','false');bs[0].focus();}}
-  function hide(){lb.classList.remove('on');lb.setAttribute('aria-hidden','true');if(back)back.focus();}
+    if(!lb.classList.contains('on')){back=document.activeElement;lb.classList.add('on');lb.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';bs[0].focus();}}
+  function hide(){lb.classList.remove('on');lb.setAttribute('aria-hidden','true');document.body.style.overflow='';if(back)back.focus();}
   a.forEach(function(x,k){x.addEventListener('click',function(e){e.preventDefault();show(k);});});
   lb.querySelector('.x').onclick=hide;
   lb.querySelector('.pv').onclick=function(e){e.stopPropagation();show(i-1);};
