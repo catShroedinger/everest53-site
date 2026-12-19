@@ -1,0 +1,16 @@
+# everest53.ru — хостинг Рег.ру (ispmanager, Apache). На GitHub Pages этот файл не действует.
+AddDefaultCharset utf-8
+Options -Indexes
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+
+# www.everest53.ru → everest53.ru
+# Пока нет сертификата — на http. После выпуска Let's Encrypt заменить http:// на https://
+RewriteCond %{HTTP_HOST} ^www\.everest53\.ru$ [NC]
+RewriteRule ^(.*)$ http://everest53.ru/$1 [R=301,L]
+
+# http → https. ВКЛЮЧАТЬ ТОЛЬКО ПОСЛЕ ВЫПУСКА СЕРТИФИКАТА (иначе сайт перестанет открываться):
+# убрать # у двух строк ниже и проверить curl -I http://everest53.ru/
+# RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+# RewriteRule ^(.*)$ https://everest53.ru/$1 [R=301,L]
