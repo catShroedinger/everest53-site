@@ -665,3 +665,5 @@ section[id]{scroll-margin-top:80px}
   footer{padding-bottom:calc(28px + 56px + env(safe-area-inset-bottom,0px))}
   .lb .pv,.lb .nx{top:auto;bottom:24px;margin:0}
 }
+/* Крупный телефон на 1101–1340 px не помещался в колонку и переносился («…-37-» / «07»): уменьшаем плавно, в одну строку */
+@media(min-width:1101px){#contacts .big,.c-list .v.big{font-size:min(56px,calc(4.7vw - 8px));white-space:nowrap}}
