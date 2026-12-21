@@ -628,7 +628,11 @@ section[id]{scroll-margin-top:80px}
   .school .addr{font-size:15px}
   .school .addr a{display:block;width:fit-content;margin:8px 0 0}
   .shead{display:none}
-  .srow{grid-template-columns:1fr auto;gap:6px 16px;padding:18px 0}
+  /* flex, а не grid 1fr auto: Safari на iPhone меряет колонку «auto» запасным шрифтом, пока грузится Unbounded,
+     и после загрузки время вылезает за правый край (21.12.2026). Во flex время при нехватке места уходит на строку ниже. */
+  .srow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:18px 0}
+  .srow .sp,.srow .coach-n{flex:0 0 100%}
+  .srow .time{margin-left:auto}
   .srow .sp{grid-column:1/-1;font-size:17px}
   .srow .days{font-size:14px}
   .srow .time{font-size:20px;text-align:right}
